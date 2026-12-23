@@ -6,235 +6,235 @@
   <title>BEAUTY MART</title>
   <style>
     :root {
-      --pink: #ec4899;
-      --pink-dark: #be185d;
-      --pink-soft: #fdf2f8;
-      --bg: #fff9fc;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #fbcfe8;
+      --pink: #e91e63;
+      --pink-dark: #c2185b;
+      --pink-soft: #fce4ec;
+      --bg: #fff9fb;
+      --card: #ffffff;
+      --text: #1f1b1d;
+      --muted: #6b5f66;
+      --border: #f1dce4;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 76px; }
     header {
-      position: sticky; top: 0; z-index: 20;
       background: linear-gradient(135deg, var(--pink), var(--pink-dark));
-      color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
-      box-shadow: 0 4px 14px rgba(236,72,153,.25);
+      color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    header h1 { margin: 0; font-size: 1.15rem; letter-spacing: .5px; }
-    .pill-btn {
-      background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.4);
-      color: #fff; padding: 6px 12px; border-radius: 999px; font-size: .82rem; font-weight: 600; cursor: pointer;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-weight: 800; font-size: 18px; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 11px; opacity: 0.92; }
+    .btn {
+      border: none; border-radius: 999px; padding: 8px 14px; font-weight: 600;
+      cursor: pointer; background: var(--pink); color: #fff; font-size: 13px;
     }
-    .section { padding: 14px 16px; }
+    .btn-ghost { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.4); }
+    .btn-light { background: var(--pink-soft); color: var(--pink-dark); }
+    .container { max-width: 960px; margin: 0 auto; padding: 14px; }
     .card {
-      background: #fff; border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(236,72,153,.06);
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(233,30,99,0.06);
     }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     input, select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
-      font-size: .95rem; background: #fff;
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; background: #fff;
     }
-    .btn {
-      background: var(--pink); color: #fff; border: none; border-radius: 10px;
-      padding: 10px 14px; font-weight: 600; cursor: pointer;
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+    .prod-img {
+      height: 135px; border-radius: 12px; background: var(--pink-soft);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--pink-dark); font-weight: 700; overflow: hidden; margin-bottom: 8px;
     }
-    .btn.secondary { background: var(--pink-soft); color: var(--pink-dark); border: 1px solid var(--border); }
-    .cats { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 10px; }
-    .cat {
-      white-space: nowrap; padding: 7px 12px; border-radius: 999px; font-size: .84rem;
-      background: #fff; border: 1px solid var(--border); color: var(--text); cursor: pointer;
+    .prod-img img { width: 100%; height: 100%; object-fit: cover; }
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .chip {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 7px 13px; border-radius: 999px; white-space: nowrap; cursor: pointer; font-size: 13px;
     }
-    .cat.active { background: var(--pink); color: #fff; border-color: var(--pink); }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .prod img { width: 100%; height: 130px; object-fit: cover; border-radius: 12px; background: var(--pink-soft); }
-    .prod h3 { margin: 8px 0 4px; font-size: .96rem; }
-    .price { color: var(--pink-dark); font-weight: 700; }
-    .muted { color: var(--muted); font-size: .84rem; }
-    .status-ok { color: #047857; font-weight: 600; font-size: .86rem; }
-    .status-err { color: #b91c1c; font-weight: 600; font-size: .86rem; }
-    .bottom-nav {
+    .chip.active { background: var(--pink); color: #fff; border-color: var(--pink); }
+    .price { color: var(--pink); font-weight: 800; font-size: 16px; margin: 4px 0 8px; }
+    .notice { background: var(--pink-soft); color: var(--pink-dark); padding: 10px 12px; border-radius: 10px; font-size: 13px; }
+    nav.bottom {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
-      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr);
-      padding: 8px 0; z-index: 30;
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px; z-index: 25;
     }
-    .nav-btn { background: none; border: none; font-weight: 600; color: var(--muted); padding: 6px; cursor: pointer; }
-    .nav-btn.active { color: var(--pink-dark); }
+    nav.bottom button {
+      background: none; border: none; color: var(--muted); font-weight: 700; font-size: 13px; cursor: pointer; padding: 6px 12px;
+    }
+    nav.bottom button.active { color: var(--pink); }
     .hidden { display: none; }
-    canvas { width: 100%; max-height: 220px; border-radius: 12px; border: 1px solid var(--border); background: #fff; }
+    canvas { max-width: 100%; border-radius: 12px; border: 1px solid var(--border); }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <h1>BEAUTY MART</h1>
-      <div style="font-size:.75rem;opacity:.92">Khadda Bujurg (274304) • Max 6 KM Delivery</div>
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 48 48" aria-label="Beauty Mart Logo">
+        <circle cx="24" cy="24" r="22" fill="#fff"/>
+        <path d="M13 31l3-13 8 6 8-6 3 13H13z" fill="#e91e63"/>
+        <circle cx="24" cy="13" r="3" fill="#ff80ab"/>
+      </svg>
+      <div>
+        <div class="brand-title">BEAUTY MART</div>
+        <div class="brand-sub" id="areaBanner">Customizable Local Delivery</div>
+      </div>
     </div>
-    <button class="pill-btn" onclick="switchTab('admin')">Owner Lock</button>
+    <button class="btn btn-ghost" id="ownerToggleBtn" onclick="toggleOwnerMode()">Owner: OFF</button>
   </header>
 
-  <div class="section" style="padding-bottom:4px">
-    <div class="card" style="margin-bottom:8px">
+  <main class="container">
+    <!-- Delivery check -->
+    <div class="card">
       <div class="row">
-        <input id="pinInput" maxlength="6" placeholder="Enter PIN (e.g. 274304)" style="flex:1;min-width:140px" />
-        <input id="distInput" type="number" step="0.1" min="0" placeholder="Distance (KM)" style="width:120px" />
+        <input id="checkPin" placeholder="PIN Code (optional)" style="flex:1; min-width:130px" />
+        <input id="checkDist" type="number" min="0" step="0.5" placeholder="Distance (km)" style="flex:1; min-width:130px" />
         <button class="btn" onclick="checkDelivery()">Check</button>
       </div>
-      <div id="deliveryMsg" class="muted" style="margin-top:8px">
-        Local delivery active for PIN 274304 within 6 KM.
-      </div>
-    </div>
-  </div>
-
-  <div id="shopView">
-    <div class="cats" id="catBar"></div>
-    <div class="section" style="padding-top:4px">
-      <div class="grid" id="productGrid"></div>
-    </div>
-  </div>
-
-  <div id="cartView" class="section hidden">
-    <div class="card">
-      <h2 style="margin-top:0">Your Cart</h2>
-      <div id="cartItems" class="muted">Cart is empty.</div>
-      <div id="cartTotal" style="font-weight:700;margin:10px 0"></div>
-      <input id="custName" placeholder="Customer Name" style="margin-bottom:8px" />
-      <input id="custPhone" placeholder="Mobile Number" style="margin-bottom:8px" />
-      <button class="btn" onclick="placeOrder()">Place Local Order (COD)</button>
-      <div id="orderMsg" style="margin-top:8px"></div>
-    </div>
-  </div>
-
-  <div id="adminView" class="section hidden">
-    <div id="lockBox" class="card">
-      <h2 style="margin-top:0">Owner Admin Panel</h2>
-      <p class="muted">Default PIN is <b>1234</b> (change after login).</p>
-      <input id="adminPinInput" type="password" placeholder="Enter Owner PIN" style="margin-bottom:8px" />
-      <button class="btn" onclick="unlockAdmin()">Unlock Admin</button>
-      <div id="lockMsg" class="status-err" style="margin-top:8px"></div>
+      <div class="notice" id="deliveryStatus" style="margin-top:8px;">Configure service radius in Admin/Settings or enter distance above.</div>
     </div>
 
-    <div id="adminPanel" class="hidden">
+    <!-- SHOP TAB -->
+    <section id="tab-shop">
+      <div class="cats" id="categoryBar"></div>
+      <div class="grid-2" id="productGrid"></div>
+    </section>
+
+    <!-- CART TAB -->
+    <section id="tab-cart" class="hidden">
       <div class="card">
-        <h3 style="margin-top:0">Add Product + Photo Editor</h3>
+        <h3>Shopping Cart</h3>
+        <div id="cartItems"></div>
+        <div class="price" id="cartTotal">Total: ₹0</div>
+        <input id="custName" placeholder="Customer Name" style="margin-bottom:8px" />
+        <input id="custPhone" placeholder="Mobile Number" style="margin-bottom:8px" />
+        <input id="custAddr" placeholder="Delivery Address" style="margin-bottom:8px" />
+        <button class="btn" onclick="placeOrder()">Place Order (COD)</button>
+      </div>
+      <div class="card">
+        <h3>My Orders</h3>
+        <div id="ordersList"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN TAB -->
+    <section id="tab-admin" class="hidden">
+      <div class="notice" style="margin-bottom:12px;">
+        Local Owner Mode is active (no PIN lock; stored locally on this device).
+      </div>
+
+      <div class="card">
+        <h3>Add Product + Photo Editor</h3>
         <input id="pName" placeholder="Product Name" style="margin-bottom:8px" />
         <div class="row" style="margin-bottom:8px">
           <input id="pPrice" type="number" placeholder="Price (₹)" style="flex:1" />
           <select id="pCat" style="flex:1"></select>
         </div>
-        <input type="file" accept="image/*" id="photoInput" onchange="loadPhoto(event)" style="margin-bottom:8px" />
-        <canvas id="photoCanvas"></canvas>
-        <div class="row" style="margin-top:8px">
-          <button class="btn secondary" onclick="applyFilter('bright')">Brighten</button>
-          <button class="btn secondary" onclick="applyFilter('warm')">Pink Glow</button>
-          <button class="btn secondary" onclick="resetPhoto()">Reset</button>
+        <input type="file" id="pFile" accept="image/*" onchange="loadEditorImage(event)" style="margin-bottom:8px" />
+        <div style="margin-bottom:8px;"><canvas id="editorCanvas" width="320" height="220"></canvas></div>
+        <div class="row" style="margin-bottom:10px">
+          <button class="btn btn-light" onclick="applyFilter('bright')">Brighten</button>
+          <button class="btn btn-light" onclick="applyFilter('glow')">Pink Glow</button>
+          <button class="btn btn-light" onclick="resetEditor()">Reset</button>
         </div>
-        <button class="btn" style="width:100%;margin-top:10px" onclick="addProduct()">Save Product</button>
+        <button class="btn" onclick="saveProduct()">Save Product</button>
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0">Change Owner PIN</h3>
+        <h3>Add Category</h3>
         <div class="row">
-          <input id="newPin" type="password" placeholder="New 4-6 digit PIN" style="flex:1" />
-          <button class="btn secondary" onclick="changePin()">Update PIN</button>
+          <input id="newCat" placeholder="New Category Name" style="flex:1" />
+          <button class="btn" onclick="addCategory()">Add</button>
         </div>
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0">Recent Orders</h3>
-        <div id="ordersList" class="muted">No orders yet.</div>
+        <h3>Delivery Settings</h3>
+        <input id="cfgArea" placeholder="Service Area Name" style="margin-bottom:8px" />
+        <div class="row">
+          <input id="cfgRadius" type="number" step="0.5" placeholder="Max Radius (km)" style="flex:1" />
+          <input id="cfgFee" type="number" placeholder="Delivery Fee (₹)" style="flex:1" />
+          <button class="btn" onclick="saveSettings()">Save</button>
+        </div>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" id="nav-shop" onclick="switchTab('shop')">Shop</button>
-    <button class="nav-btn" id="nav-cart" onclick="switchTab('cart')">Cart (<span id="cartCount">0</span>)</button>
-    <button class="nav-btn" id="nav-admin" onclick="switchTab('admin')">Admin</button>
+  <nav class="bottom">
+    <button id="nav-shop" class="active" onclick="switchTab('shop')">Shop</button>
+    <button id="nav-cart" onclick="switchTab('cart')">Cart (<span id="cartCount">0</span>)</button>
+    <button id="nav-admin" onclick="switchTab('admin')">Admin</button>
   </nav>
 
   <script>
-    const CATEGORIES = [
-      "All", "Skincare", "Lipstick", "Foundation", "Eye Makeup", "Hair Care",
-      "Fragrances", "Nail Care", "Face Wash", "Serums", "Combos", "Accessories"
+    const DEFAULT_CATS = [
+      'All','Makeup','Lipstick','Skincare','Face Cream','Mehndi','Hair Care',
+      'Bangles','Kada','Mala','Jewellery','Beauty Accessories','Other Products'
     ];
     const DEFAULT_PRODUCTS = [
-      { id: 1, name: "Rose Glow Face Serum", price: 299, cat: "Serums", img: "" },
-      { id: 2, name: "Velvet Matte Lip Tint", price: 199, cat: "Lipstick", img: "" },
-      { id: 3, name: "Hydra Dew Foundation", price: 449, cat: "Foundation", img: "" },
-      { id: 4, name: "Gentle Pink Clay Wash", price: 179, cat: "Face Wash", img: "" }
+      { id: 1, name: 'Rose Glow Face Serum', price: 299, cat: 'Skincare', img: '' },
+      { id: 2, name: 'Velvet Matte Lip Tint', price: 199, cat: 'Lipstick', img: '' },
+      { id: 3, name: 'Hydra Dew Foundation', price: 449, cat: 'Makeup', img: '' },
+      { id: 4, name: 'Gentle Pink Clay Wash', price: 179, cat: 'Face Cream', img: '' }
     ];
 
-    let state = {
-      cat: "All",
-      deliveryOk: true,
-      products: JSON.parse(localStorage.getItem("bm_products") || "null") || DEFAULT_PRODUCTS,
-      cart: JSON.parse(localStorage.getItem("bm_cart") || "[]"),
-      orders: JSON.parse(localStorage.getItem("bm_orders") || "[]"),
-      adminPin: localStorage.getItem("bm_pin") || "1234"
+    const state = {
+      ownerMode: false,
+      activeCat: 'All',
+      categories: JSON.parse(localStorage.getItem('bm_cats') || 'null') || DEFAULT_CATS,
+      products: JSON.parse(localStorage.getItem('bm_prods') || 'null') || DEFAULT_PRODUCTS,
+      cart: JSON.parse(localStorage.getItem('bm_cart') || '[]'),
+      orders: JSON.parse(localStorage.getItem('bm_orders') || '[]'),
+      settings: JSON.parse(localStorage.getItem('bm_cfg') || 'null') || { area: 'Local Area', radius: 10, fee: 30 }
     };
 
-    let rawImg = null;
-    let filterMode = "none";
-
-    function saveState() {
-      localStorage.setItem("bm_products", JSON.stringify(state.products));
-      localStorage.setItem("bm_cart", JSON.stringify(state.cart));
-      localStorage.setItem("bm_orders", JSON.stringify(state.orders));
-      localStorage.setItem("bm_pin", state.adminPin);
+    function persist() {
+      localStorage.setItem('bm_cats', JSON.stringify(state.categories));
+      localStorage.setItem('bm_prods', JSON.stringify(state.products));
+      localStorage.setItem('bm_cart', JSON.stringify(state.cart));
+      localStorage.setItem('bm_orders', JSON.stringify(state.orders));
+      localStorage.setItem('bm_cfg', JSON.stringify(state.settings));
     }
 
-    function placeholderImg(label) {
-      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260'><rect width='100%' height='100%' fill='#fdf2f8'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='#be185d' font-size='22' font-family='sans-serif'>${label}</text></svg>`;
-      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    function toggleOwnerMode() {
+      state.ownerMode = !state.ownerMode;
+      document.getElementById('ownerToggleBtn').textContent = 'Owner: ' + (state.ownerMode ? 'ON' : 'OFF');
+      switchTab(state.ownerMode ? 'admin' : 'shop');
     }
 
-    function checkDelivery() {
-      const pin = (document.getElementById("pinInput").value || "274304").trim();
-      const km = parseFloat(document.getElementById("distInput").value || "0");
-      const msg = document.getElementById("deliveryMsg");
-      if (pin !== "274304") {
-        state.deliveryOk = false;
-        msg.className = "status-err";
-        msg.textContent = "Delivery available only for Khadda Bujurg PIN 274304.";
-        return;
-      }
-      if (isNaN(km) || km <= 0 || km > 6) {
-        state.deliveryOk = false;
-        msg.className = "status-err";
-        msg.textContent = "Out of range! Enter a distance up to 6 KM.";
-        return;
-      }
-      state.deliveryOk = true;
-      msg.className = "status-ok";
-      msg.textContent = `Available! Delivery to 274304 (${km} KM) is eligible.`;
+    function switchTab(tab) {
+      ['shop','cart','admin'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+      if (tab === 'cart') renderCartAndOrders();
     }
 
-    function renderCats() {
-      const bar = document.getElementById("catBar");
-      bar.innerHTML = CATEGORIES.map(c =>
-        `<button class="cat ${state.cat === c ? "active" : ""}" onclick="setCat('${c}')">${c}</button>`
-      ).join("");
-      const sel = document.getElementById("pCat");
-      sel.innerHTML = CATEGORIES.filter(c => c !== "All").map(c => `<option value="${c}">${c}</option>`).join("");
+    function renderCategories() {
+      const bar = document.getElementById('categoryBar');
+      bar.innerHTML = state.categories.map(c =>
+        `<button class="chip ${c === state.activeCat ? 'active' : ''}" onclick="selectCat('${c}')">${c}</button>`
+      ).join('');
+      const sel = document.getElementById('pCat');
+      sel.innerHTML = state.categories.filter(c => c !== 'All').map(c => `<option value="${c}">${c}</option>`).join('');
     }
 
-    function setCat(c) { state.cat = c; renderCats(); renderProducts(); }
+    function selectCat(c) { state.activeCat = c; renderCategories(); renderProducts(); }
 
     function renderProducts() {
-      const grid = document.getElementById("productGrid");
-      const list = state.cat === "All" ? state.products : state.products.filter(p => p.cat === state.cat);
-      grid.innerHTML = list.map(p => `
-        <div class="card prod">
-          <img src="${p.img || placeholderImg(p.cat)}" alt="${p.name}" />
-          <div class="muted">${p.cat}</div>
-          <h3>${p.name}</h3>
+      const list = state.activeCat === 'All'
+        ? state.products
+        : state.products.filter(p => p.cat === state.activeCat);
+      document.getElementById('productGrid').innerHTML = list.map(p => `
+        <div class="card" style="margin:0">
+          <div class="prod-img">${p.img ? `<img src="${p.img}" alt="${p.name}" />` : p.cat}</div>
+          <div style="font-size:12px;color:var(--muted)">${p.cat}</div>
+          <div style="font-weight:700">${p.name}</div>
           <div class="price">₹${p.price}</div>
-          <button class="btn" style="width:100%;margin-top:8px" onclick="addToCart(${p.id})">Add to Cart</button>
+          <button class="btn" style="width:100%" onclick="addToCart(${p.id})">Add to Cart</button>
         </div>
-      `).join("") || `<div class="muted">No products in this category.</div>`;
+      `).join('');
     }
 
     function addToCart(id) {
@@ -243,128 +243,137 @@
       const found = state.cart.find(i => i.id === id);
       if (found) found.qty += 1;
       else state.cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
-      saveState();
-      renderCart();
+      persist();
+      updateCartCount();
     }
 
-    function renderCart() {
-      document.getElementById("cartCount").textContent = state.cart.reduce((s, i) => s + i.qty, 0);
-      const wrap = document.getElementById("cartItems");
+    function updateCartCount() {
+      document.getElementById('cartCount').textContent = state.cart.reduce((s, i) => s + i.qty, 0);
+    }
+
+    function renderCartAndOrders() {
+      const box = document.getElementById('cartItems');
       if (!state.cart.length) {
-        wrap.textContent = "Cart is empty.";
-        document.getElementById("cartTotal").textContent = "";
-        return;
+        box.innerHTML = '<p style="color:var(--muted)">Cart is empty.</p>';
+      } else {
+        box.innerHTML = state.cart.map(i =>
+          `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+            <span>${i.name} × ${i.qty}</span><strong>₹${i.price * i.qty}</strong>
+          </div>`
+        ).join('');
       }
-      wrap.innerHTML = state.cart.map(i => `<div>${i.name} × ${i.qty} — ₹${i.price * i.qty}</div>`).join("");
-      const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
-      document.getElementById("cartTotal").textContent = `Total: ₹${total}`;
+      const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const total = subtotal ? subtotal + Number(state.settings.fee || 0) : 0;
+      document.getElementById('cartTotal').textContent = `Total (incl. ₹${subtotal ? state.settings.fee : 0} delivery): ₹${total}`;
+
+      document.getElementById('ordersList').innerHTML = state.orders.length
+        ? state.orders.slice().reverse().map(o =>
+            `<div style="padding:8px 0;border-bottom:1px solid var(--border)">
+              <strong>#${o.id}</strong> — ₹${o.total} (${o.status})<br/>
+              <small>${o.name} · ${o.addr}</small>
+            </div>`
+          ).join('')
+        : '<p style="color:var(--muted)">No orders yet.</p>';
     }
 
     function placeOrder() {
-      const msg = document.getElementById("orderMsg");
-      if (!state.deliveryOk) {
-        msg.className = "status-err";
-        msg.textContent = "Please verify PIN 274304 within 6 KM first.";
-        return;
-      }
-      if (!state.cart.length) {
-        msg.className = "status-err";
-        msg.textContent = "Your cart is empty.";
-        return;
-      }
-      const name = document.getElementById("custName").value.trim() || "Customer";
-      const phone = document.getElementById("custPhone").value.trim() || "N/A";
-      const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
-      state.orders.unshift({ id: Date.now(), name, phone, total, items: [...state.cart] });
+      if (!state.cart.length) return alert('Add items to cart first.');
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const addr = document.getElementById('custAddr').value.trim();
+      if (!name || !phone || !addr) return alert('Please fill name, phone, and address.');
+      const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const order = {
+        id: 'BM' + Date.now().toString().slice(-6),
+        name, phone, addr,
+        total: subtotal + Number(state.settings.fee || 0),
+        status: 'Order Placed'
+      };
+      state.orders.push(order);
       state.cart = [];
-      saveState();
-      renderCart();
-      renderOrders();
-      msg.className = "status-ok";
-      msg.textContent = "Order placed for Khadda Bujurg (274304)!";
+      persist();
+      updateCartCount();
+      renderCartAndOrders();
+      alert('Order placed: #' + order.id);
     }
 
-    function unlockAdmin() {
-      const pin = document.getElementById("adminPinInput").value.trim();
-      if (pin === state.adminPin) {
-        document.getElementById("lockBox").classList.add("hidden");
-        document.getElementById("adminPanel").classList.remove("hidden");
-        renderOrders();
-      } else {
-        document.getElementById("lockMsg").textContent = "Incorrect PIN.";
-      }
-    }
-
-    function changePin() {
-      const np = document.getElementById("newPin").value.trim();
-      if (np.length < 4) return alert("Enter at least 4 digits.");
-      state.adminPin = np;
-      saveState();
-      document.getElementById("newPin").value = "";
-      alert("Owner PIN updated.");
-    }
-
-    function loadPhoto(e) {
+    // Photo editor
+    const canvas = document.getElementById('editorCanvas');
+    const ctx = canvas.getContext('2d');
+    let rawImg = null;
+    function loadEditorImage(e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
-        img.onload = () => { rawImg = img; filterMode = "none"; drawCanvas(); };
+        img.onload = () => { rawImg = img; resetEditor(); };
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
     }
-
-    function applyFilter(mode) { filterMode = mode; drawCanvas(); }
-    function resetPhoto() { filterMode = "none"; drawCanvas(); }
-
-    function drawCanvas() {
-      const c = document.getElementById("photoCanvas");
-      const ctx = c.getContext("2d");
-      c.width = 400; c.height = 240;
-      ctx.clearRect(0, 0, c.width, c.height);
+    function resetEditor() {
+      ctx.filter = 'none';
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (rawImg) ctx.drawImage(rawImg, 0, 0, canvas.width, canvas.height);
+    }
+    function applyFilter(mode) {
       if (!rawImg) return;
-      ctx.filter = filterMode === "bright" ? "brightness(1.2)" : filterMode === "warm" ? "saturate(1.35) contrast(1.05)" : "none";
-      ctx.drawImage(rawImg, 0, 0, c.width, c.height);
-      ctx.filter = "none";
+      ctx.filter = mode === 'bright' ? 'brightness(1.2)' : 'contrast(1.1) saturate(1.4)';
+      ctx.drawImage(rawImg, 0, 0, canvas.width, canvas.height);
     }
-
-    function addProduct() {
-      const name = document.getElementById("pName").value.trim();
-      const price = parseInt(document.getElementById("pPrice").value, 10);
-      const cat = document.getElementById("pCat").value;
-      if (!name || !price) return alert("Enter product name and price.");
-      const c = document.getElementById("photoCanvas");
-      const img = rawImg ? c.toDataURL("image/jpeg", 0.85) : "";
+    function saveProduct() {
+      const name = document.getElementById('pName').value.trim();
+      const price = Number(document.getElementById('pPrice').value);
+      const cat = document.getElementById('pCat').value || 'Other Products';
+      if (!name || !price) return alert('Enter product name and price.');
+      const img = rawImg ? canvas.toDataURL('image/png') : '';
       state.products.unshift({ id: Date.now(), name, price, cat, img });
-      saveState();
+      persist();
       renderProducts();
-      document.getElementById("pName").value = "";
-      document.getElementById("pPrice").value = "";
-      rawImg = null;
-      drawCanvas();
-      alert("Product added to BEAUTY MART!");
+      document.getElementById('pName').value = '';
+      document.getElementById('pPrice').value = '';
+      alert('Product saved.');
+    }
+    function addCategory() {
+      const name = document.getElementById('newCat').value.trim();
+      if (!name || state.categories.includes(name)) return;
+      state.categories.push(name);
+      persist();
+      renderCategories();
+      document.getElementById('newCat').value = '';
+    }
+    function saveSettings() {
+      state.settings.area = document.getElementById('cfgArea').value.trim() || 'Local Area';
+      state.settings.radius = Number(document.getElementById('cfgRadius').value) || 10;
+      state.settings.fee = Number(document.getElementById('cfgFee').value) || 0;
+      persist();
+      syncSettingsUI();
+      alert('Delivery settings updated.');
+    }
+    function checkDelivery() {
+      const dist = Number(document.getElementById('checkDist').value);
+      const pin = document.getElementById('checkPin').value.trim();
+      if (Number.isNaN(dist) || document.getElementById('checkDist').value === '') {
+        document.getElementById('deliveryStatus').textContent = 'Enter distance in km to verify.';
+        return;
+      }
+      const ok = dist <= Number(state.settings.radius);
+      document.getElementById('deliveryStatus').textContent = ok
+        ? `Delivery available${pin ? ' for PIN ' + pin : ''} (Fee: ₹${state.settings.fee}).`
+        : `Outside configured ${state.settings.radius} km radius.`;
+    }
+    function syncSettingsUI() {
+      document.getElementById('areaBanner').textContent = `${state.settings.area} · Max ${state.settings.radius} km`;
+      document.getElementById('cfgArea').value = state.settings.area;
+      document.getElementById('cfgRadius').value = state.settings.radius;
+      document.getElementById('cfgFee').value = state.settings.fee;
     }
 
-    function renderOrders() {
-      const box = document.getElementById("ordersList");
-      if (!state.orders.length) { box.textContent = "No orders yet."; return; }
-      box.innerHTML = state.orders.map(o =>
-        `<div style="padding:6px 0;border-bottom:1px solid var(--border)"><b>${o.name}</b> (${o.phone}) — ₹${o.total}</div>`
-      ).join("");
-    }
-
-    function switchTab(tab) {
-      ["shopView", "cartView", "adminView"].forEach(id => document.getElementById(id).classList.add("hidden"));
-      ["nav-shop", "nav-cart", "nav-admin"].forEach(id => document.getElementById(id).classList.remove("active"));
-      document.getElementById(tab + "View").classList.remove("hidden");
-      document.getElementById("nav-" + tab).classList.add("active");
-    }
-
-    renderCats();
+    syncSettingsUI();
+    renderCategories();
     renderProducts();
-    renderCart();
+    updateCartCount();
   </script>
 </body>
 </html>
