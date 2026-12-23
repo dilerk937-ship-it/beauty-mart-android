@@ -1,1 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BEAUTY MART</title>
+  <style>
+    :root {
+      --pink: #e91e63;
+      --pink-dark: #c2185b;
+      --pink-soft: #fce4ec;
+      --bg: #fff9fb;
+      --card: #ffffff;
+      --text: #1f1b1d;
+      --muted: #6b5f66;
+      --border: #f1dce4;
+      --ok: #1b873f;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    header {
+      background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+      color: #fff; padding: 12px 14px; position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-title { font-weight: 800; font-size: 17px; letter-spacing: 0.3px; }
+    .brand-sub { font-size: 11px; opacity: 0.94; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hdr-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn {
+      border: none; border-radius: 999px; padding: 9px 13px; font-weight: 700;
+      cursor: pointer; background: var(--pink); color: #fff; font-size: 13px;
+    }
+    .btn-ghost { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.45); white-space: nowrap; }
+    .btn-light { background: var(--pink-soft); color: var(--pink-dark); }
+    .btn-outline { background: #fff; color: var(--pink-dark); border: 1px solid var(--border); }
+    .container { max-width: 980px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(233,30,99,0.06);
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .row > * { min-width: 0; }
+    .grid-2-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    input, select, textarea {
+      width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; background: #fff; color: var(--text);
+    }
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .chip {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 7px 13px; border-radius: 999px; white-space: nowrap; cursor: pointer; font-size: 13px;
+    }
+    .chip.active { background: var(--pink); color: #fff; border-color: var(--pink); }
+    .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; }
+    .prod-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .prod-media {
+      width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; background: var(--pink-soft);
+      display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 8px;
+      color: var(--pink-dark); font-weight: 700; font-size: 13px; padding: 4px; text-align: center;
+    }
+    .prod-media img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
+    .price { color: var(--pink); font-weight: 800; font-size: 16px; margin: 4px 0 8px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .notice { background: var(--pink-soft); color: var(--pink-dark); padding: 10px 12px; border-radius: 10px; font-size: 13px; }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--pink-soft); color: var(--pink-dark); }
+    .stages { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .stage { font-size: 11px; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+    .stage.done { background: #e8f5e9; color: var(--ok); border-color: #a5d6a7; font-weight: 700; }
+    .editor-wrap { display: none; margin: 10px 0; }
+    .editor-wrap.active { display: block; }
+    canvas { display: block; max-width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); background: #fff; }
+    nav.bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px; z-index: 25;
+    }
+    nav.bottom button {
+      background: none; border: none; color: var(--muted); font-weight: 700; font-size: 13px; cursor: pointer; padding: 6px 10px; border-radius: 10px;
+    }
+    nav.bottom button.active { color: var(--pink); background: var(--pink-soft); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 48 48" aria-label="Beauty Mart Logo">
+        <circle cx="24" cy="24" r="22" fill="#fff"/>
+        <path d="M13 31l3-13 8 6 8-6 3 13H13z" fill="#e91e63"/>
+        <circle cx="24" cy="13" r="3" fill="#ff80ab"/>
+      </svg>
+      <div style="min-width:0">
+        <div class="brand-title">BEAUTY MART</div>
+        <div class="brand-sub" id="areaBanner">Local Delivery Ready</div>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button class="btn btn-ghost" onclick="shareStore()">Share</button>
+      <button class="btn btn-ghost" id="ownerToggleBtn" onclick="toggleOwnerMode()">Owner: OFF</button>
+    </div>
+  </header>
 
+  <main class="container">
+    <div class="card">
+      <div class="grid-2-inputs">
+        <input id="checkPin" placeholder="PIN Code (optional)" />
+        <input id="checkDist" type="number" min="0" step="0.5" placeholder="Distance (km)" />
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" onclick="checkDelivery()">Check Delivery</button>
+        <span class="notice" id="deliveryStatus" style="flex:1">Set service radius in Owner panel or enter distance.</span>
+      </div>
+    </div>
+
+    <!-- SHOP -->
+    <section id="tab-shop">
+      <div class="card" style="padding:10px">
+        <input id="searchBox" placeholder="Search makeup, skincare, jewellery..." oninput="renderProducts()" />
+      </div>
+      <div class="cats" id="categoryBar"></div>
+      <div class="prod-grid" id="productGrid"></div>
+    </section>
+
+    <!-- WISHLIST -->
+    <section id="tab-wish" class="hidden">
+      <div class="card">
+        <h3>Wishlist</h3>
+        <div class="prod-grid" id="wishGrid"></div>
+      </div>
+    </section>
+
+    <!-- CART & ORDERS -->
+    <section id="tab-cart" class="hidden">
+      <div class="card">
+        <h3>Shopping Cart</h3>
+        <div id="cartItems"></div>
+        <div class="row" style="margin-top:10px">
+          <input id="couponInput" placeholder="Coupon (try GLOW10)" style="flex:1" />
+          <button class="btn btn-light" onclick="applyCoupon()">Apply</button>
+        </div>
+        <div class="price" id="cartTotal">Total: ₹0</div>
+        <div class="grid-2-inputs" style="margin-bottom:8px">
+          <input id="custName" placeholder="Customer Name" />
+          <input id="custPhone" placeholder="Mobile Number" />
+        </div>
+        <input id="custAddr" placeholder="Delivery Address" style="margin-bottom:8px" />
+        <div class="grid-2-inputs" style="margin-bottom:8px">
+          <select id="payMode">
+            <option value="COD">Cash on Delivery (COD)</option>
+            <option value="UPI">UPI / QR (Manual Verify)</option>
+          </select>
+          <input id="payRef" placeholder="UPI Ref / Last 4 digits (if UPI)" />
+        </div>
+        <button class="btn" onclick="placeOrder()">Place Order</button>
+      </div>
+
+      <div class="card">
+        <h3>Orders & 7-Stage Tracking</h3>
+        <div id="ordersList"></div>
+      </div>
+    </section>
+
+    <!-- OWNER ADMIN -->
+    <section id="tab-admin" class="hidden">
+      <div id="adminLockedBox" class="card">
+        <h3>Owner Mode Locked</h3>
+        <p class="muted">Owner पैनल खोलने के लिए 4–6 अंकों का PIN दर्ज करें (डिफ़ॉल्ट: <strong>1234</strong>)।</p>
+        <div class="row" style="margin-bottom:8px">
+          <input id="unlockPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Enter Owner PIN" style="flex:1" />
+          <button class="btn" onclick="unlockOwnerWithInput()">Unlock</button>
+        </div>
+        <button class="btn btn-outline" onclick="resetOwnerPin()">Reset PIN to 1234</button>
+      </div>
+
+      <div id="adminPanel" class="hidden">
+        <div class="card">
+          <h3>Change Owner PIN</h3>
+          <div class="row">
+            <input id="newOwnerPin" type="password" inputmode="numeric" maxlength="6" placeholder="New 4-6 digit PIN" style="flex:1" />
+            <button class="btn" onclick="saveOwnerPin()">Update PIN</button>
+            <button class="btn btn-outline" onclick="lockOwnerMode()">Lock</button>
+          </div>
+          <div class="muted" style="margin-top:6px">Stored locally on this device (default: 1234).</div>
+        </div>
+
+        <div class="card">
+          <h3>Add Product + Proportional Photo Editor</h3>
+          <input id="pName" placeholder="Product Name" style="margin-bottom:8px" />
+          <div class="grid-2-inputs" style="margin-bottom:8px">
+            <input id="pPrice" type="number" placeholder="Price (₹)" />
+            <select id="pCat"></select>
+          </div>
+          <input type="file" id="pFile" accept="image/*" onchange="loadEditorImage(event)" style="margin-bottom:8px" />
+          <div class="muted" id="photoDims" style="margin-bottom:6px">Original photo size will be preserved (no crop/stretch).</div>
+          <div class="editor-wrap" id="editorWrap">
+            <canvas id="editorCanvas"></canvas>
+            <div class="row" style="margin-top:8px">
+              <button class="btn btn-light" onclick="applyFilter('none')">Original</button>
+              <button class="btn btn-light" onclick="applyFilter('bright')">Brighten</button>
+              <button class="btn btn-light" onclick="applyFilter('glow')">Pink Glow</button>
+              <button class="btn btn-outline" onclick="rotateEditor()">Rotate 90°</button>
+              <button class="btn btn-outline" onclick="clearEditor()">Remove Photo</button>
+            </div>
+          </div>
+          <button class="btn" style="margin-top:10px" onclick="saveProduct()">Save Product</button>
+        </div>
+
+        <div class="card">
+          <h3>Add Custom Category</h3>
+          <div class="row">
+            <input id="newCat" placeholder="New Category Name" style="flex:1" />
+            <button class="btn" onclick="addCategory()">Add</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Delivery Settings</h3>
+          <input id="cfgArea" placeholder="Service Area Name" style="margin-bottom:8px" />
+          <div class="grid-2-inputs">
+            <input id="cfgRadius" type="number" step="0.5" placeholder="Max Radius (km)" />
+            <input id="cfgFee" type="number" placeholder="Delivery Fee (₹)" />
+          </div>
+          <button class="btn" style="margin-top:8px" onclick="saveSettings()">Save Settings</button>
+        </div>
+
+        <div class="card">
+          <h3>Order Status & OTP Control</h3>
+          <div id="adminOrders"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom">
+    <button id="nav-shop" class="active" onclick="switchTab('shop')">Shop</button>
+    <button id="nav-wish" onclick="switchTab('wish')">Saved (<span id="wishCount">0</span>)</button>
+    <button id="nav-cart" onclick="switchTab('cart')">Cart (<span id="cartCount">0</span>)</button>
+    <button id="nav-admin" onclick="switchTab('admin')">Owner</button>
+  </nav>
+
+  <script>
+    const STAGES = [
+      'Order Placed', 'Confirmed', 'Packed', 'Dispatched',
+      'Out for Delivery', 'OTP Verified', 'Delivered'
+    ];
+    const DEFAULT_CATS = [
+      'All','Makeup','Lipstick','Skincare','Face Cream','Mehndi','Hair Care',
+      'Bangles','Kada','Mala','Jewellery','Beauty Accessories','Other Products'
+    ];
+    const DEFAULT_PRODUCTS = [
+      { id: 1, name: 'Rose Glow Face Serum', price: 299, cat: 'Skincare', img: '' },
+      { id: 2, name: 'Velvet Matte Lip Tint', price: 199, cat: 'Lipstick', img: '' },
+      { id: 3, name: 'Hydra Dew Foundation', price: 449, cat: 'Makeup', img: '' },
+      { id: 4, name: 'Bridal Chudi & Kada Set', price: 599, cat: 'Bangles', img: '' }
+    ];
+
+    const state = {
+      ownerMode: false,
+      ownerPin: localStorage.getItem('bm_owner_pin') || '1234',
+      activeCat: 'All',
+      discountPct: 0,
+      categories: JSON.parse(localStorage.getItem('bm_cats') || 'null') || DEFAULT_CATS,
+      products: JSON.parse(localStorage.getItem('bm_prods') || 'null') || DEFAULT_PRODUCTS,
+      wishlist: JSON.parse(localStorage.getItem('bm_wish') || '[]'),
+      cart: JSON.parse(localStorage.getItem('bm_cart') || '[]'),
+      orders: JSON.parse(localStorage.getItem('bm_orders') || '[]'),
+      settings: JSON.parse(localStorage.getItem('bm_cfg') || 'null') || { area: 'Local Area', radius: 10, fee: 30 }
+    };
+
+    function persist() {
+      localStorage.setItem('bm_owner_pin', state.ownerPin);
+      localStorage.setItem('bm_cats', JSON.stringify(state.categories));
+      localStorage.setItem('bm_prods', JSON.stringify(state.products));
+      localStorage.setItem('bm_wish', JSON.stringify(state.wishlist));
+      localStorage.setItem('bm_cart', JSON.stringify(state.cart));
+      localStorage.setItem('bm_orders', JSON.stringify(state.orders));
+      localStorage.setItem('bm_cfg', JSON.stringify(state.settings));
+    }
+
+    async function shareText(title, text) {
+      const url = (location.href && location.href.startsWith('http')) ? location.href : '';
+      const payloadText = url ? `${text}\n${url}` : text;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text, ...(url ? { url } : {}) });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(payloadText);
+          alert('Share details copied to clipboard.');
+          return;
+        } catch (_) {}
+      }
+      prompt('Copy & share:', payloadText);
+    }
+
+    function shareStore() {
+      shareText(
+        'BEAUTY MART',
+        `BEAUTY MART (${state.settings.area}) — Makeup, Skincare, Bangles & Jewellery. Coupon: GLOW10`
+      );
+    }
+
+    function shareProduct(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      shareText(p.name, `${p.name} (${p.cat}) — ₹${p.price} on BEAUTY MART.`);
+    }
+
+    function shareOrder(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      shareText(
+        `Order #${o.id}`,
+        `BEAUTY MART Order #${o.id} | Total: ₹${o.total} | Status: ${STAGES[o.stageIdx]} | OTP: ${o.otp}`
+      );
+    }
+
+    function setOwnerState(active) {
+      state.ownerMode = active;
+      document.getElementById('ownerToggleBtn').textContent = 'Owner: ' + (active ? 'ON' : 'OFF');
+      syncAdminVisibility();
+      if (active) renderAdminOrders();
+    }
+
+    function toggleOwnerMode() {
+      if (state.ownerMode) {
+        setOwnerState(false);
+        switchTab('shop');
+        return;
+      }
+      const entered = prompt('Owner PIN दर्ज करें (डिफ़ॉल्ट: 1234):');
+      if (entered === null) return;
+      if (entered.trim() === state.ownerPin) {
+        setOwnerState(true);
+        switchTab('admin');
+      } else {
+        alert('ग़लत PIN!');
+      }
+    }
+
+    function unlockOwnerWithInput() {
+      const val = (document.getElementById('unlockPinInput').value || '').trim();
+      if (val === state.ownerPin) {
+        document.getElementById('unlockPinInput').value = '';
+        setOwnerState(true);
+        switchTab('admin');
+      } else {
+        alert('ग़लत PIN!');
+      }
+    }
+
+    function lockOwnerMode() {
+      setOwnerState(false);
+      switchTab('shop');
+    }
+
+    function saveOwnerPin() {
+      const pin = (document.getElementById('newOwnerPin').value || '').trim();
+      if (!/^\d{4,6}$/.test(pin)) return alert('4 से 6 अंकों का PIN दर्ज करें।');
+      state.ownerPin = pin;
+      persist();
+      document.getElementById('newOwnerPin').value = '';
+      alert('Owner PIN अपडेट हो गया।');
+    }
+
+    function resetOwnerPin() {
+      state.ownerPin = '1234';
+      persist();
+      alert('Owner PIN वापस 1234 सेट हो गया।');
+    }
+
+    function syncAdminVisibility() {
+      document.getElementById('adminLockedBox').classList.toggle('hidden', state.ownerMode);
+      document.getElementById('adminPanel').classList.toggle('hidden', !state.ownerMode);
+    }
+
+    function switchTab(tab) {
+      ['shop','wish','cart','admin'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+      if (tab === 'wish') renderWishlist();
+      if (tab === 'cart') renderCartAndOrders();
+      if (tab === 'admin') { syncAdminVisibility(); if (state.ownerMode) renderAdminOrders(); }
+    }
+
+    function renderCategories() {
+      document.getElementById('categoryBar').innerHTML = state.categories.map(c =>
+        `<button class="chip ${c === state.activeCat ? 'active' : ''}" onclick="selectCat('${c.replace(/'/g,"\\'")}')">${c}</button>`
+      ).join('');
+      document.getElementById('pCat').innerHTML = state.categories.filter(c => c !== 'All')
+        .map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function selectCat(c) { state.activeCat = c; renderCategories(); renderProducts(); }
+
+    function productCardHTML(p) {
+      const saved = state.wishlist.includes(p.id);
+      return `
+        <div class="prod-card">
+          <div>
+            <div class="prod-media">${p.img ? `<img src="${p.img}" alt="${p.name}" />` : p.cat}</div>
+            <div class="muted">${p.cat}</div>
+            <div style="font-weight:700">${p.name}</div>
+            <div class="price">₹${p.price}</div>
+          </div>
+          <div class="row">
+            <button class="btn" style="flex:1" onclick="addToCart(${p.id})">Add</button>
+            <button class="btn btn-light" onclick="toggleWish(${p.id})">${saved ? 'Saved' : 'Save'}</button>
+            <button class="btn btn-outline" onclick="shareProduct(${p.id})">Share</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById('searchBox').value || '').toLowerCase().trim();
+      const list = state.products.filter(p =>
+        (state.activeCat === 'All' || p.cat === state.activeCat) &&
+        (!q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q))
+      );
+      document.getElementById('productGrid').innerHTML = list.length
+        ? list.map(productCardHTML).join('')
+        : '<div class="card"><span class="muted">No matching products.</span></div>';
+    }
+
+    function toggleWish(id) {
+      const idx = state.wishlist.indexOf(id);
+      if (idx >= 0) state.wishlist.splice(idx, 1);
+      else state.wishlist.push(id);
+      persist();
+      updateBadges();
+      renderProducts();
+      renderWishlist();
+    }
+
+    function renderWishlist() {
+      const items = state.products.filter(p => state.wishlist.includes(p.id));
+      document.getElementById('wishGrid').innerHTML = items.length
+        ? items.map(productCardHTML).join('')
+        : '<p class="muted">No saved items yet.</p>';
+    }
+
+    function addToCart(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      const item = state.cart.find(x => x.id === id);
+      if (item) item.qty += 1;
+      else state.cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+      persist();
+      updateBadges();
+    }
+
+    function applyCoupon() {
+      const code = (document.getElementById('couponInput').value || '').trim().toUpperCase();
+      if (code === 'GLOW10') { state.discountPct = 10; alert('10% discount applied.'); }
+      else { state.discountPct = 0; alert('Invalid code. Try GLOW10.'); }
+      renderCartAndOrders();
+    }
+
+    function renderCartAndOrders() {
+      const box = document.getElementById('cartItems');
+      box.innerHTML = state.cart.length
+        ? state.cart.map(i => `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+            <span>${i.name} × ${i.qty}</span><strong>₹${i.price * i.qty}</strong>
+          </div>`).join('')
+        : '<p class="muted">Cart is empty.</p>';
+      const sub = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const disc = Math.round(sub * (state.discountPct / 100));
+      const total = sub ? Math.max(0, sub - disc) + Number(state.settings.fee || 0) : 0;
+      document.getElementById('cartTotal').textContent = `Total: ₹${total}${disc ? ` (saved ₹${disc})` : ''}`;
+
+      document.getElementById('ordersList').innerHTML = state.orders.length
+        ? state.orders.slice().reverse().map(o => `
+            <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+              <div class="row" style="justify-content:space-between">
+                <strong>#${o.id} · ₹${o.total}</strong>
+                <div class="row">
+                  <span class="pill">OTP: ${o.otp}</span>
+                  <button class="btn btn-light" onclick="shareOrder('${o.id}')">Share</button>
+                </div>
+              </div>
+              <div class="muted">${o.payMode}${o.payRef ? ' (' + o.payRef + ')' : ''} · ${o.name}</div>
+              <div class="stages">
+                ${STAGES.map((st, i) => `<span class="stage ${i <= o.stageIdx ? 'done' : ''}">${st}</span>`).join('')}
+              </div>
+            </div>
+          `).join('')
+        : '<p class="muted">No orders yet.</p>';
+    }
+
+    function placeOrder() {
+      if (!state.cart.length) return alert('Add items to cart first.');
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const addr = document.getElementById('custAddr').value.trim();
+      if (!name || !phone || !addr) return alert('Fill name, mobile, and address.');
+      const sub = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const disc = Math.round(sub * (state.discountPct / 100));
+      const order = {
+        id: 'BM' + Date.now().toString().slice(-6),
+        name, phone, addr,
+        payMode: document.getElementById('payMode').value,
+        payRef: document.getElementById('payRef').value.trim(),
+        total: Math.max(0, sub - disc) + Number(state.settings.fee || 0),
+        otp: String(Math.floor(1000 + Math.random() * 9000)),
+        stageIdx: 0
+      };
+      state.orders.push(order);
+      state.cart = [];
+      state.discountPct = 0;
+      persist();
+      updateBadges();
+      renderCartAndOrders();
+      alert(`Order #${order.id} placed! Delivery OTP: ${order.otp}`);
+    }
+
+    const canvas = document.getElementById('editorCanvas');
+    const ctx = canvas.getContext('2d');
+    let rawImg = null;
+    let filterMode = 'none';
+    let rotDeg = 0;
+
+    function loadEditorImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          rawImg = img;
+          rotDeg = 0;
+          filterMode = 'none';
+          document.getElementById('editorWrap').classList.add('active');
+          document.getElementById('photoDims').textContent = `Original size: ${img.naturalWidth} × ${img.naturalHeight} px`;
+          drawEditor();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function drawEditor() {
+      if (!rawImg) return;
+      const maxSide = 720;
+      const scale = Math.min(1, maxSide / Math.max(rawImg.naturalWidth, rawImg.naturalHeight));
+      const w = Math.max(1, Math.round(rawImg.naturalWidth * scale));
+      const h = Math.max(1, Math.round(rawImg.naturalHeight * scale));
+      const swap = (rotDeg % 180) !== 0;
+      canvas.width = swap ? h : w;
+      canvas.height = swap ? w : h;
+
+      ctx.save();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate((rotDeg * Math.PI) / 180);
+      ctx.filter = filterMode === 'bright' ? 'brightness(1.18)' : (filterMode === 'glow' ? 'contrast(1.08) saturate(1.35)' : 'none');
+      ctx.drawImage(rawImg, -w / 2, -h / 2, w, h);
+      ctx.restore();
+    }
+
+    function applyFilter(m) { filterMode = m; drawEditor(); }
+    function rotateEditor() { rotDeg = (rotDeg + 90) % 360; drawEditor(); }
+    function clearEditor() {
+      rawImg = null;
+      document.getElementById('pFile').value = '';
+      document.getElementById('editorWrap').classList.remove('active');
+      document.getElementById('photoDims').textContent = 'Original photo size will be preserved (no crop/stretch).';
+    }
+
+    function saveProduct() {
+      const name = document.getElementById('pName').value.trim();
+      const price = Number(document.getElementById('pPrice').value);
+      const cat = document.getElementById('pCat').value || 'Other Products';
+      if (!name || !price) return alert('Enter product name and price.');
+      const img = rawImg ? canvas.toDataURL('image/png') : '';
+      state.products.unshift({ id: Date.now(), name, price, cat, img });
+      persist();
+      renderProducts();
+      document.getElementById('pName').value = '';
+      document.getElementById('pPrice').value = '';
+      clearEditor();
+      alert('Product saved with original photo proportions.');
+    }
+
+    function addCategory() {
+      const name = document.getElementById('newCat').value.trim();
+      if (!name || state.categories.includes(name)) return;
+      state.categories.push(name);
+      persist();
+      renderCategories();
+      document.getElementById('newCat').value = '';
+    }
+
+    function saveSettings() {
+      state.settings.area = document.getElementById('cfgArea').value.trim() || 'Local Area';
+      state.settings.radius = Number(document.getElementById('cfgRadius').value) || 10;
+      state.settings.fee = Number(document.getElementById('cfgFee').value) || 0;
+      persist();
+      syncSettingsUI();
+      alert('Delivery settings saved.');
+    }
+
+    function checkDelivery() {
+      const distVal = document.getElementById('checkDist').value;
+      const pin = document.getElementById('checkPin').value.trim();
+      if (distVal === '') {
+        document.getElementById('deliveryStatus').textContent = 'Enter distance in km.';
+        return;
+      }
+      const ok = Number(distVal) <= Number(state.settings.radius);
+      document.getElementById('deliveryStatus').textContent = ok
+        ? `Available${pin ? ' (' + pin + ')' : ''} · Fee ₹${state.settings.fee}`
+        : `Outside ${state.settings.radius} km limit.`;
+    }
+
+    function renderAdminOrders() {
+      const el = document.getElementById('adminOrders');
+      el.innerHTML = state.orders.length
+        ? state.orders.slice().reverse().map(o => `
+            <div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+              <div><strong>#${o.id}</strong> · ${STAGES[o.stageIdx]} (OTP ${o.otp})</div>
+              <button class="btn btn-light" onclick="advanceOrder('${o.id}')" ${o.stageIdx >= STAGES.length - 1 ? 'disabled' : ''}>Next Stage</button>
+            </div>
+          `).join('')
+        : '<p class="muted">No orders to manage.</p>';
+    }
+
+    function advanceOrder(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o || o.stageIdx >= STAGES.length - 1) return;
+      o.stageIdx += 1;
+      persist();
+      renderAdminOrders();
+      renderCartAndOrders();
+    }
+
+    function syncSettingsUI() {
+      document.getElementById('areaBanner').textContent = `${state.settings.area} · Max ${state.settings.radius} km`;
+      document.getElementById('cfgArea').value = state.settings.area;
+      document.getElementById('cfgRadius').value = state.settings.radius;
+      document.getElementById('cfgFee').value = state.settings.fee;
+    }
+
+    function updateBadges() {
+      document.getElementById('cartCount').textContent = state.cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('wishCount').textContent = state.wishlist.length;
+    }
+
+    syncSettingsUI();
+    syncAdminVisibility();
+    renderCategories();
+    renderProducts();
+    updateBadges();
+  </script>
+</body>
+</html>
