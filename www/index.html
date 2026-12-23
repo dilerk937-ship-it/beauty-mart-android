@@ -15,7 +15,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,Segoe UI,sans-serif}
 button,input,select,textarea{font:inherit}
-button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--brand);color:#fff;font-weight:650}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--brand);color:#fff;font-weight:650;touch-action:manipulation}
 button.secondary{background:var(--brand-soft);color:var(--brand)}
 button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
 button.danger{background:#b91c1c}
@@ -28,7 +28,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .brand-title{font-weight:900;font-size:18px;letter-spacing:.2px;color:var(--ink)}
 .brand-sub{font-size:11px;color:var(--muted)}
 .bar-actions{display:flex;align-items:center;gap:6px}
-.icon-btn{background:#f7f4f8;color:var(--ink);border:1px solid var(--line);padding:8px 10px;border-radius:999px;font-size:13px;position:relative}
+.icon-btn{background:#f7f4f8;color:var(--ink);border:1px solid var(--line);padding:8px 10px;border-radius:999px;font-size:13px}
 .badge-num{background:var(--brand);color:#fff;font-size:10px;padding:1px 6px;border-radius:999px;margin-left:3px}
 
 .loc-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 14px;background:var(--brand-soft);color:var(--brand-dark);font-size:12px;font-weight:600;border-top:1px solid #f5dce8}
@@ -89,6 +89,11 @@ input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px
 .formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 10px}
 .wide{grid-column:1/-1}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.photo-box{border:1px dashed #d7c3cf;background:#fdf8fb;border-radius:12px;padding:10px;margin-top:4px}
+.photo-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.photo-preview-wrap{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.photo-preview-wrap img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#fff}
+
 .cart-line{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
 .thumb{width:62px;height:62px;border-radius:10px;background:var(--brand-soft);display:grid;place-items:center;overflow:hidden}
 .thumb img{width:100%;height:100%;object-fit:cover}
@@ -108,13 +113,14 @@ input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px
 .tabs button{background:transparent;color:var(--muted);border-radius:10px;padding:6px 4px;font-size:11px;flex:1;max-width:110px}
 .tabs button.active{background:var(--brand-soft);color:var(--brand)}
 
-dialog{border:0;border-radius:16px;width:min(540px,calc(100% - 20px));padding:0;box-shadow:0 20px 60px rgba(0,0,0,.28)}
-dialog::backdrop{background:rgba(20,10,18,.55)}
-.modal{padding:16px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(20,10,18,.58);z-index:60;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
+.modal-backdrop.open{display:flex}
+.modal-card{background:#fff;border-radius:16px;width:min(540px,100%);max-height:90vh;overflow:auto;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.32)}
 .modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .modal-head h2{margin:0;font-size:18px}
 .close{background:#f3eef3;color:var(--ink);padding:6px 10px}
-.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%) translateY(16px);background:#1b141a;color:#fff;padding:9px 16px;border-radius:999px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:50;white-space:nowrap}
+
+.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%) translateY(16px);background:#1b141a;color:#fff;padding:9px 16px;border-radius:999px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:80;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .footer{text-align:center;color:var(--muted);font-size:11px;margin:24px 0 8px}
 </style>
@@ -130,25 +136,25 @@ dialog::backdrop{background:rgba(20,10,18,.55)}
       </div>
     </div>
     <div class="bar-actions">
-      <button class="icon-btn" onclick="showPage('wishlist')">♡ <span class="badge-num" id="wishCount">0</span></button>
-      <button class="icon-btn" onclick="showPage('cart')">🛒 <span class="badge-num" id="cartCount">0</span></button>
-      <button class="icon-btn" onclick="openOwner()">Owner</button>
+      <button type="button" class="icon-btn" data-nav="wishlist">♡ <span class="badge-num" id="wishCount">0</span></button>
+      <button type="button" class="icon-btn" data-nav="cart">🛒 <span class="badge-num" id="cartCount">0</span></button>
+      <button type="button" class="icon-btn" id="ownerTopBtn">Owner</button>
     </div>
   </div>
   <div class="loc-strip">
     <span id="deliveryBanner">📍 Delivering to Khadda Bujurg • PIN 274304</span>
-    <button class="secondary" style="padding:3px 9px;font-size:11px;border-radius:999px" onclick="showPage('account')">Change</button>
+    <button type="button" class="secondary" style="padding:3px 9px;font-size:11px;border-radius:999px" data-nav="account">Change</button>
   </div>
   <div class="search-strip">
     <div class="search-box">
       <span>🔎</span>
-      <input id="search" placeholder="Lipstick, Mehndi, Cream, Bangles खोजें..." oninput="renderProducts()">
+      <input id="search" placeholder="Lipstick, Mehndi, Cream, Bangles खोजें...">
     </div>
   </div>
 </div>
 
 <main>
-  <div class="notice"><b>Demo version:</b> डेटा इसी ब्राउज़र (<code>localStorage</code>) में सेव होता है। Real OTP, online payment gateway और cloud sync के लिए backend जोड़ें।</div>
+  <div class="notice"><b>Local Store:</b> डेटा इसी ब्राउज़र (<code>localStorage</code>) में सेव होता है।</div>
 
   <section id="home" class="page active">
     <div class="banner">
@@ -156,7 +162,7 @@ dialog::backdrop{background:rgba(20,10,18,.55)}
         <span class="pill">LOCAL BEAUTY STORE</span>
         <h1>अपनी पसंद की खूबसूरती</h1>
         <p>Pocket-friendly makeup, skincare &amp; daily essentials.</p>
-        <button onclick="showPage('products')">Shop Now →</button>
+        <button type="button" data-nav="products">Shop Now →</button>
       </div>
       <div class="banner-badge">💄</div>
     </div>
@@ -171,7 +177,7 @@ dialog::backdrop{background:rgba(20,10,18,.55)}
 
     <div class="section-head">
       <h2>Trending Near You</h2>
-      <button class="ghost" style="padding:6px 11px;font-size:12px" onclick="showPage('products')">View all</button>
+      <button type="button" class="ghost" style="padding:6px 11px;font-size:12px" data-nav="products">View all</button>
     </div>
     <div class="grid" id="homeProducts"></div>
   </section>
@@ -182,13 +188,13 @@ dialog::backdrop{background:rgba(20,10,18,.55)}
       <span class="muted" id="productCount"></span>
     </div>
     <div class="filter-bar">
-      <select id="sort" onchange="renderProducts()" style="width:auto;padding:7px 11px;border-radius:999px;font-size:12px">
+      <select id="sort" style="width:auto;padding:7px 11px;border-radius:999px;font-size:12px">
         <option value="default">Sort: Relevance</option>
         <option value="low">Price: Low to High</option>
         <option value="high">Price: High to Low</option>
       </select>
-      <button type="button" class="filter-pill" id="stockFilterBtn" onclick="toggleStockFilter()">In Stock Only</button>
-      <button type="button" class="filter-pill" id="offerFilterBtn" onclick="toggleOfferFilter()">Offers Only</button>
+      <button type="button" class="filter-pill" id="stockFilterBtn">In Stock Only</button>
+      <button type="button" class="filter-pill" id="offerFilterBtn">Offers Only</button>
     </div>
     <div class="filter-bar" id="productChips"></div>
     <div class="grid" id="allProducts"></div>
@@ -213,15 +219,15 @@ dialog::backdrop{background:rgba(20,10,18,.55)}
   <section id="account" class="page">
     <div class="section-head"><h2>Customer Account</h2></div>
     <div class="panel">
-      <p class="muted">यह local demo profile है; checkout में अपने-आप भर जाएगी।</p>
+      <p class="muted">यह local profile है; checkout में अपने-आप भर जाएगी।</p>
       <label>आपका नाम</label><input id="custName" placeholder="पूरा नाम">
       <label>मोबाइल नंबर</label><input id="custPhone" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
       <label>गाँव / पता</label><textarea id="custAddress" rows="2" placeholder="मकान नंबर, गली, गाँव / मोहल्ला"></textarea>
       <label>PIN Code</label><input id="custPin" inputmode="numeric" maxlength="6" placeholder="274304">
       <label>ईमेल (वैकल्पिक)</label><input id="custEmail" type="email" placeholder="Email">
       <div class="actions">
-        <button onclick="saveProfile()">Save Profile</button>
-        <button class="secondary" onclick="showPage('orders')">My Orders</button>
+        <button type="button" id="saveProfileBtn">Save Profile</button>
+        <button type="button" class="secondary" data-nav="orders">My Orders</button>
       </div>
     </div>
   </section>
@@ -229,12 +235,12 @@ dialog::backdrop{background:rgba(20,10,18,.55)}
   <section id="owner" class="page">
     <div class="section-head">
       <h2>Owner Dashboard</h2>
-      <div class="actions" style="margin:0"><span class="status">Owner PIN Lock</span><button class="ghost" onclick="lockOwner()">Lock</button></div>
+      <div class="actions" style="margin:0"><span class="status">Owner PIN Lock</span><button type="button" class="ghost" id="lockOwnerBtn">Lock</button></div>
     </div>
-    <div class="notice"><b>Local सुरक्षा:</b> यह browser-level PIN lock है। आप <code>DEFAULT_OWNER_PIN</code> या नीचे <b>Change PIN</b> से अपना PIN सेट कर सकते हैं।</div>
+    <div class="notice"><b>Local सुरक्षा:</b> <code>DEFAULT_OWNER_PIN</code> या <b>Change PIN</b> से अपना PIN सेट करें।</div>
     <div class="stats" id="stats"></div>
     <div class="panel">
-      <div class="row"><h3>Product Management</h3><button onclick="openProductForm()">+ Add Product</button></div>
+      <div class="row"><h3>Product Management</h3><button type="button" id="addProductBtn">+ Add Product</button></div>
       <div id="ownerProducts"></div>
     </div>
     <div class="panel"><h3>Order Management</h3><div id="ownerOrders"></div></div>
@@ -245,331 +251,93 @@ dialog::backdrop{background:rgba(20,10,18,.55)}
       <label>Delivery Charge (₹)</label><input id="deliveryCharge" type="number" min="0">
       <label>Minimum Order (₹)</label><input id="minimumOrder" type="number" min="0">
       <div class="actions">
-        <button onclick="saveSettings()">Save Settings</button>
-        <button class="secondary" onclick="changeOwnerPin()">Change PIN</button>
-        <button class="ghost" onclick="resetDemoData()">Reset Demo Data</button>
+        <button type="button" id="saveSettingsBtn">Save Settings</button>
+        <button type="button" class="secondary" id="changePinBtn">Change PIN</button>
+        <button type="button" class="ghost" id="resetDataBtn">Reset Demo Data</button>
       </div>
     </div>
   </section>
 
-  <div class="footer">Beauty Mart • Khadda Bujurg • Demo Storefront</div>
+  <div class="footer">Beauty Mart • Khadda Bujurg • Local Storefront</div>
 </main>
 
-<nav class="tabs">
-  <button class="active" data-page="home" onclick="showPage('home')">🏠<br>Home</button>
-  <button data-page="products" onclick="showPage('products')">▦<br>Categories</button>
-  <button data-page="cart" onclick="showPage('cart')">🛒<br>Cart</button>
-  <button data-page="orders" onclick="showPage('orders')">📦<br>Orders</button>
-  <button data-page="account" onclick="showPage('account')">👤<br>Account</button>
+<nav class="tabs" id="bottomTabs">
+  <button type="button" class="active" data-nav="home">🏠<br>Home</button>
+  <button type="button" data-nav="products">▦<br>Categories</button>
+  <button type="button" data-nav="cart">🛒<br>Cart</button>
+  <button type="button" data-nav="orders">📦<br>Orders</button>
+  <button type="button" data-nav="account">👤<br>Account</button>
 </nav>
 
-<dialog id="productDialog"><div class="modal"><div class="modal-head"><h2 id="formTitle">Add Product</h2><button type="button" class="close" onclick="closeModal('productDialog')">✕</button></div><form id="productForm"><input type="hidden" id="editId"><div class="formgrid"><div class="wide"><label>Product Name *</label><input id="pName" required maxlength="80"></div><div><label>Category</label><input id="pCategory" list="categories" value="Makeup"><datalist id="categories"><option>Makeup</option><option>Skincare</option><option>Mehndi</option><option>Hair Care</option><option>Jewellery</option><option>Bangles</option></datalist></div><div><label>Price (₹) *</label><input id="pPrice" type="number" min="0" step=".01" required></div><div><label>Original Price (₹)</label><input id="pOld" type="number" min="0" step=".01"></div><div><label>Stock</label><input id="pStock" type="number" min="0" value="10"></div><div class="wide"><label>Description</label><textarea id="pDesc" rows="2"></textarea></div><div class="wide"><label>Product Photo (camera or gallery)</label><input id="pImage" type="file" accept="image/*" capture="environment"><div id="imagePreview" style="margin-top:8px"></div></div></div><div class="actions"><button type="submit">Save Product</button><button type="button" class="secondary" onclick="closeModal('productDialog')">Cancel</button></div></form></div></dialog>
+<div class="modal-backdrop" id="pinModal">
+  <div class="modal-card">
+    <div class="modal-head"><h2>Owner PIN</h2><button type="button" class="close" data-close="pinModal">✕</button></div>
+    <form id="pinForm">
+      <label>4+ अंकों का PIN डालें</label>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="12" required placeholder="••••">
+      <div class="actions"><button type="submit" style="flex:1">Unlock</button></div>
+    </form>
+  </div>
+</div>
 
-<dialog id="checkoutDialog"><div class="modal"><div class="modal-head"><h2>Checkout</h2><button type="button" class="close" onclick="closeModal('checkoutDialog')">✕</button></div><form id="checkoutForm"><label>पूरा नाम *</label><input id="coName" required><label>मोबाइल नंबर *</label><input id="coPhone" required inputmode="numeric" maxlength="10"><label>गाँव / पता *</label><textarea id="coAddress" required rows="2"></textarea><label>PIN Code *</label><input id="coPin" required inputmode="numeric" maxlength="6"><label>Payment Method</label><select id="coPayment"><option value="COD">Cash on Delivery</option><option value="ONLINE">Online Payment (अभी उपलब्ध नहीं)</option></select><div class="actions"><button type="submit" style="flex:1">Place COD Order</button></div></form></div></dialog>
+<div class="modal-backdrop" id="productModal">
+  <div class="modal-card">
+    <div class="modal-head"><h2 id="formTitle">Add Product</h2><button type="button" class="close" data-close="productModal">✕</button></div>
+    <form id="productForm">
+      <input type="hidden" id="editId">
+      <div class="formgrid">
+        <div class="wide"><label>Product Name *</label><input id="pName" required maxlength="80"></div>
+        <div><label>Category</label><input id="pCategory" list="categories" value="Makeup"><datalist id="categories"><option>Makeup</option><option>Skincare</option><option>Mehndi</option><option>Hair Care</option><option>Jewellery</option><option>Bangles</option></datalist></div>
+        <div><label>Price (₹) *</label><input id="pPrice" type="number" min="0" step=".01" required></div>
+        <div><label>Original Price (₹)</label><input id="pOld" type="number" min="0" step=".01"></div>
+        <div><label>Stock</label><input id="pStock" type="number" min="0" value="10"></div>
+        <div class="wide"><label>Description</label><textarea id="pDesc" rows="2"></textarea></div>
+        <div class="wide">
+          <label>Product Photo</label>
+          <div class="photo-box">
+            <div class="photo-btns">
+              <button type="button" class="secondary" id="cameraPickBtn">📷 Camera</button>
+              <button type="button" class="secondary" id="galleryPickBtn">🖼️ Gallery</button>
+            </div>
+            <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+            <input id="galleryInput" type="file" accept="image/*" hidden>
+            <input id="pImageUrl" type="url" placeholder="या direct https:// image URL paste karein">
+            <div class="muted" id="photoStatus" style="margin-top:6px">Photo auto-compress hogi (localStorage safe).</div>
+            <div class="photo-preview-wrap" id="imagePreview"></div>
+          </div>
+        </div>
+      </div>
+      <div class="actions"><button type="submit">Save Product</button><button type="button" class="secondary" data-close="productModal">Cancel</button></div>
+    </form>
+  </div>
+</div>
 
-<dialog id="detailDialog"><div class="modal"><div class="modal-head"><h2 id="dTitle">Details</h2><button type="button" class="close" onclick="closeModal('detailDialog')">✕</button></div><div id="dBody" style="margin-top:10px"></div><div class="actions" id="dActions"></div></div></dialog>
+<div class="modal-backdrop" id="checkoutModal">
+  <div class="modal-card">
+    <div class="modal-head"><h2>Checkout</h2><button type="button" class="close" data-close="checkoutModal">✕</button></div>
+    <form id="checkoutForm">
+      <label>पूरा नाम *</label><input id="coName" required>
+      <label>मोबाइल नंबर *</label><input id="coPhone" required inputmode="numeric" maxlength="10">
+      <label>गाँव / पता *</label><textarea id="coAddress" required rows="2"></textarea>
+      <label>PIN Code *</label><input id="coPin" required inputmode="numeric" maxlength="6">
+      <label>Payment Method</label>
+      <select id="coPayment"><option value="COD">Cash on Delivery</option><option value="ONLINE">Online Payment (अभी उपलब्ध नहीं)</option></select>
+      <div class="actions"><button type="submit" style="flex:1">Place COD Order</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal-card">
+    <div class="modal-head"><h2 id="dTitle">Details</h2><button type="button" class="close" data-close="detailModal">✕</button></div>
+    <div id="dBody" style="margin-top:10px"></div>
+    <div class="actions" id="dActions"></div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
 <script>
 const KEY='beautymart_demo_v2';
-const DEFAULT_OWNER_PIN='1234'; // <-- Apna default 4+ digit PIN yahan likhein
-const DEFAULT_SETTINGS={radius:6,charge:0,min:0,address:'Khadda Bujurg, Uttar Pradesh'};
-const CAT_ICONS={All:'✨',Makeup:'💄',Skincare:'🧴',Mehndi:'🌿','Hair Care':'💇',Jewellery:'💍',Bangles:'⭕'};
-const seed=[
-  {id:'p1',name:'Rose Pink Matte Lipstick',category:'Makeup',price:40,old:60,stock:20,rating:'4.3',reviews:142,desc:'Rose pink matte finish lipstick.',image:'',emoji:'💄'},
-  {id:'p2',name:'Kaveri Mehndi',category:'Mehndi',price:30,old:40,stock:25,rating:'4.2',reviews:89,desc:'Mehndi product. Check pack details before use.',image:'',emoji:'🌿'},
-  {id:'p3',name:'Face Cream',category:'Skincare',price:55,old:70,stock:15,rating:'4.4',reviews:210,desc:'Daily skincare product.',image:'',emoji:'🧴'},
-  {id:'p4',name:'Beautiful Bangles',category:'Jewellery',price:60,old:80,stock:12,rating:'4.1',reviews:64,desc:'Decorative bangles.',image:'',emoji:'💍'}
-];
-let data=load(),activeCategory='All',ownerUnlocked=false,pendingPhoto='',onlyInStock=false,onlyOffers=false;
-
-function normalize(raw){
-  const d=raw&&typeof raw==='object'?raw:{};
-  const savedPin=typeof d.ownerPin==='string'?d.ownerPin.trim():'';
-  return {
-    products:Array.isArray(d.products)&&d.products.length?d.products:seed.map(x=>({...x})),
-    cart:d.cart&&typeof d.cart==='object'?d.cart:{},
-    wishlist:Array.isArray(d.wishlist)?d.wishlist:[],
-    orders:Array.isArray(d.orders)?d.orders:[],
-    profile:d.profile&&typeof d.profile==='object'?d.profile:{},
-    settings:{...DEFAULT_SETTINGS,...(d.settings||{})},
-    ownerPin:savedPin.length>=4?savedPin:DEFAULT_OWNER_PIN
-  };
-}
-function load(){
-  try{
-    const raw=localStorage.getItem(KEY)||localStorage.getItem('beautymart_demo_v1');
-    return normalize(raw?JSON.parse(raw):null);
-  }catch(e){return normalize(null)}
-}
-function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(data))}
-  catch(e){toast('Storage full: छोटी photo लें या products कम करें।')}
-}
-const money=n=>'₹'+Number(n||0).toFixed(0);
-function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._id);toast._id=setTimeout(()=>t.classList.remove('show'),2200)}
-
-function openModal(id){
-  const el=document.getElementById(id);
-  if(typeof el.showModal==='function'){try{el.showModal();return}catch(e){}}
-  el.style.display='flex';
-}
-function closeModal(id){
-  const el=document.getElementById(id);
-  if(typeof el.close==='function'&&el.open){el.close()}
-  el.style.display='none';
-}
-
-function openOwner(){
-  if(ownerUnlocked){showPage('owner');return}
-  const pin=prompt(`Owner PIN डालें (Default: ${DEFAULT_OWNER_PIN}):`);
-  if(pin===null)return;
-  if(pin.trim()===data.ownerPin){ownerUnlocked=true;showPage('owner');toast('Owner dashboard unlocked')}
-  else toast('गलत PIN');
-}
-function lockOwner(){ownerUnlocked=false;showPage('home');toast('Owner dashboard locked')}
-function changeOwnerPin(){
-  const next=prompt('नया 4+ अंकों का Owner PIN डालें:');
-  if(!next||next.trim().length<4)return toast('कम से कम 4 अंक डालें');
-  data.ownerPin=next.trim();save();toast('Owner PIN बदल गया');
-}
-function resetDemoData(){
-  if(!confirm('क्या आप products, orders और settings reset करना चाहते हैं?'))return;
-  localStorage.removeItem(KEY);data=normalize(null);ownerUnlocked=false;renderAll();showPage('home');toast('Demo data reset हो गया');
-}
-
-function showPage(id){
-  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));
-  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));
-  if(id==='cart')renderCart();
-  if(id==='orders')renderOrders();
-  if(id==='wishlist')renderWishlist();
-  if(id==='account')fillProfileForm();
-  if(id==='owner'){if(!ownerUnlocked){openOwner();return}renderOwner()}
-  if(id==='products')renderProducts();
-  window.scrollTo(0,0);
-}
-
-function img(p){return p.image?`<img src="${p.image}" alt="${esc(p.name)}">`:`<span class="emoji">${p.emoji||'💄'}</span>`}
-function offPct(p){return (p.old&&p.old>p.price)?Math.round(((p.old-p.price)/p.old)*100):0}
-function toggleWish(id){
-  const idx=data.wishlist.indexOf(id);
-  if(idx>-1)data.wishlist.splice(idx,1);else data.wishlist.push(id);
-  save();renderHeader();renderAll();
-  if(document.getElementById('wishlist').classList.contains('active'))renderWishlist();
-}
-function card(p){
-  const pct=offPct(p);
-  const wished=data.wishlist.includes(p.id);
-  const rating=p.rating||'4.2';
-  const reviews=p.reviews||35;
-  return `<article class="card">
-    <div class="photo">
-      ${pct?`<span class="off-tag">${pct}% OFF</span>`:''}
-      <button type="button" class="wish-btn" onclick="toggleWish('${p.id}')" aria-label="Wishlist">${wished?'♥':'♡'}</button>
-      ${img(p)}
-    </div>
-    <div class="card-body">
-      <h3>${esc(p.name)}</h3>
-      <div class="price-row">
-        <span class="price">${money(p.price)}</span>
-        ${p.old?`<span class="old">${money(p.old)}</span>`:''}
-        ${pct?`<span class="save-txt">Save ${money(p.old-p.price)}</span>`:''}
-      </div>
-      <div class="rating-row">
-        <span class="rating-pill">${rating} ★</span>
-        <span class="muted">(${reviews})</span>
-      </div>
-      <div class="delivery-tag">${p.stock>0?`Free Local Delivery • Stock ${p.stock}`:'Out of stock'}</div>
-      <div class="card-actions">
-        <button ${p.stock<=0?'disabled':''} onclick="addCart('${p.id}')">Add to Cart</button>
-        <button type="button" class="secondary" onclick="viewProduct('${p.id}')">View</button>
-      </div>
-    </div>
-  </article>`;
-}
-
-function renderCategoryStrip(){
-  const cats=['All',...new Set(data.products.map(p=>p.category))];
-  document.getElementById('categoryStrip').innerHTML=cats.map(c=>`
-    <button type="button" class="cat-item ${activeCategory===c?'active':''}" onclick="filterCategory('${esc(c)}')">
-      <span class="cat-ring">${CAT_ICONS[c]||'✨'}</span>
-      <span>${esc(c)}</span>
-    </button>
-  `).join('');
-  document.getElementById('productChips').innerHTML=cats.map(c=>`
-    <button type="button" class="filter-pill ${activeCategory===c?'active':''}" onclick="activeCategory='${esc(c)}';renderProducts()">${esc(c)}</button>
-  `).join('');
-}
-function filterCategory(c){activeCategory=c;showPage('products');renderProducts()}
-function toggleStockFilter(){onlyInStock=!onlyInStock;stockFilterBtn.classList.toggle('active',onlyInStock);renderProducts()}
-function toggleOfferFilter(){onlyOffers=!onlyOffers;offerFilterBtn.classList.toggle('active',onlyOffers);renderProducts()}
-
-function renderHome(){
-  renderCategoryStrip();
-  document.getElementById('homeProducts').innerHTML=data.products.slice(0,4).map(card).join('')||'<div class="empty">अभी products नहीं हैं।</div>';
-}
-function renderProducts(){
-  renderCategoryStrip();
-  const q=(document.getElementById('search')?.value||'').toLowerCase().trim();
-  const sort=document.getElementById('sort')?.value||'default';
-  let list=data.products.filter(p=>
-    (activeCategory==='All'||p.category===activeCategory) &&
-    (!onlyInStock||p.stock>0) &&
-    (!onlyOffers||offPct(p)>0) &&
-    (p.name+' '+p.category+' '+(p.desc||'')).toLowerCase().includes(q)
-  );
-  if(sort==='low')list=[...list].sort((a,b)=>a.price-b.price);
-  if(sort==='high')list=[...list].sort((a,b)=>b.price-a.price);
-  document.getElementById('productCount').textContent=list.length+' items';
-  document.getElementById('allProducts').innerHTML=list.map(card).join('')||'<div class="empty">कोई product नहीं मिला।</div>';
-}
-function renderWishlist(){
-  const list=data.products.filter(p=>data.wishlist.includes(p.id));
-  document.getElementById('wishlistGrid').innerHTML=list.map(card).join('')||'<div class="empty"><b>Wishlist खाली है</b>Products पर ♡ दबाकर save करें।</div>';
-}
-
-function viewProduct(id){
-  const p=data.products.find(x=>x.id===id);if(!p)return;
-  dTitle.textContent=p.name;
-  dBody.innerHTML=`<div class="photo" style="border-radius:12px;margin-bottom:10px">${img(p)}</div><div class="muted">${esc(p.category)} • Stock: ${p.stock}</div><div class="price-row" style="margin:8px 0"><span class="price" style="font-size:20px">${money(p.price)}</span>${p.old?`<span class="old">${money(p.old)}</span>`:''}</div><p style="margin:0">${esc(p.desc||'No description')}</p>`;
-  dActions.innerHTML=`<button ${p.stock<=0?'disabled':''} onclick="addCart('${p.id}');closeModal('detailDialog')" style="flex:1">Add to Cart</button><button type="button" class="secondary" onclick="closeModal('detailDialog')">Close</button>`;
-  openModal('detailDialog');
-}
-function addCart(id){
-  const p=data.products.find(x=>x.id===id);
-  if(!p||p.stock<=0)return toast('Product उपलब्ध नहीं है।');
-  const n=data.cart[id]||0;
-  if(n>=p.stock)return toast('Stock से अधिक नहीं जोड़ सकते।');
-  data.cart[id]=n+1;save();renderHeader();toast('Cart में जुड़ गया');
-}
-function changeQty(id,d){
-  const p=data.products.find(x=>x.id===id);
-  const n=(data.cart[id]||0)+d;
-  if(n<=0)delete data.cart[id];
-  else if(p&&n<=p.stock)data.cart[id]=n;
-  else return toast('Stock उपलब्ध नहीं है।');
-  save();renderCart();renderHeader();
-}
-function cartRows(){return Object.entries(data.cart).map(([id,q])=>({p:data.products.find(x=>x.id===id),q})).filter(x=>x.p)}
-function total(){return cartRows().reduce((s,x)=>s+x.p.price*x.q,0)}
-function renderCart(){
-  const rows=cartRows(),el=document.getElementById('cartItems');
-  if(!rows.length){el.innerHTML='<div class="empty"><b>आपका Cart खाली है</b>Products जोड़कर shopping शुरू करें।</div>';document.getElementById('cartSummary').innerHTML='';return}
-  el.innerHTML=rows.map(({p,q})=>`<div class="cart-line"><div class="thumb">${img(p)}</div><div><b>${esc(p.name)}</b><div class="price">${money(p.price)}</div><div class="qty"><button class="secondary" onclick="changeQty('${p.id}',-1)">−</button>${q}<button class="secondary" onclick="changeQty('${p.id}',1)">+</button></div></div><button class="ghost" onclick="changeQty('${p.id}',-${q})">Remove</button></div>`).join('');
-  const sub=total(),fee=Number(data.settings.charge)||0;
-  document.getElementById('cartSummary').innerHTML=`<div class="panel"><div class="row"><span>Subtotal</span><b>${money(sub)}</b></div><div class="row"><span>Delivery charge</span><b>${money(fee)}</b></div><hr style="border:0;border-top:1px solid var(--line)"><div class="row"><b>Total</b><strong class="price">${money(sub+fee)}</strong></div><div class="actions"><button onclick="openCheckout()" style="flex:1">Proceed to Checkout</button></div></div>`;
-}
-function openCheckout(){
-  if(!cartRows().length)return;
-  if(total()<Number(data.settings.min||0))return toast('Minimum order '+money(data.settings.min)+' है।');
-  const p=data.profile||{};
-  coName.value=p.name||'';coPhone.value=p.phone||'';coAddress.value=p.address||'';coPin.value=p.pin||'274304';
-  openModal('checkoutDialog');
-}
-function fillProfileForm(){
-  const p=data.profile||{};
-  custName.value=p.name||'';custPhone.value=p.phone||'';custAddress.value=p.address||'';custPin.value=p.pin||'274304';custEmail.value=p.email||'';
-}
-function saveProfile(){
-  data.profile={name:custName.value.trim(),phone:custPhone.value.trim(),address:custAddress.value.trim(),pin:custPin.value.trim(),email:custEmail.value.trim()};
-  save();renderHeader();toast('Profile सेव हो गई');
-}
-function whatsappOrderUrl(o){
-  const lines=[`*Beauty Mart Order: ${o.id}*`,`Name: ${o.name} (${o.phone})`,`Address: ${o.address} - ${o.pin}`,...o.items.map(i=>`• ${i.name} × ${i.qty}`),`Total: ${money(o.total)} (${o.payment})`];
-  return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
-}
-document.getElementById('checkoutForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  if(coPayment.value!=='COD')return toast('अभी केवल COD उपलब्ध है।');
-  const phone=coPhone.value.trim(),pin=coPin.value.trim();
-  if(!/^[6-9]\d{9}$/.test(phone))return toast('सही 10 अंकों का मोबाइल नंबर डालें।');
-  if(!/^\d{6}$/.test(pin))return toast('सही 6 अंकों का PIN डालें।');
-  const rows=cartRows();if(!rows.length)return;
-  for(const x of rows)if(x.q>x.p.stock)return toast(x.p.name+' का stock बदल गया है।');
-  const sub=total(),fee=Number(data.settings.charge)||0;
-  const order={id:'BM'+Date.now().toString().slice(-8),date:new Date().toLocaleString('en-IN'),name:coName.value.trim(),phone,address:coAddress.value.trim(),pin,items:rows.map(x=>({id:x.p.id,name:x.p.name,price:x.p.price,qty:x.q})),subtotal:sub,delivery:fee,total:sub+fee,payment:'Cash on Delivery',status:'Order Placed'};
-  rows.forEach(x=>x.p.stock-=x.q);
-  data.orders.unshift(order);data.cart={};
-  data.profile={...data.profile,name:order.name,phone:order.phone,address:order.address,pin:order.pin};
-  save();closeModal('checkoutDialog');renderAll();toast('Order placed: '+order.id);showPage('orders');
-});
-function renderOrders(){
-  const el=document.getElementById('customerOrders');
-  el.innerHTML=data.orders.length?data.orders.map(o=>`<div class="order"><div class="row"><b>${o.id}</b><span class="status ${o.status==='Cancelled'?'cancelled':''}">${esc(o.status)}</span></div><div class="muted">${esc(o.date)}</div><p>${o.items.map(i=>esc(i.name)+' × '+i.qty).join('<br>')}</p><div class="row"><a class="secondary" style="text-decoration:none;padding:7px 11px;border-radius:10px;font-size:12px;font-weight:650" target="_blank" rel="noopener" href="${whatsappOrderUrl(o)}">WhatsApp Summary</a><b>${money(o.total)}</b></div></div>`).join(''):'<div class="empty"><b>अभी कोई Order नहीं है</b>आपके orders यहाँ दिखाई देंगे।</div>';
-}
-
-function compressImage(file,maxW=720,quality=0.75){
-  return new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-    reader.onload=()=>{
-      const im=new Image();
-      im.onload=()=>{
-        const scale=Math.min(1,maxW/im.width);
-        const c=document.createElement('canvas');
-        c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);
-        c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-        resolve(c.toDataURL('image/jpeg',quality));
-      };
-      im.onerror=reject;im.src=reader.result;
-    };
-    reader.onerror=reject;reader.readAsDataURL(file);
-  });
-}
-
-function openProductForm(p=null){
-  productForm.reset();editId.value=p?.id||'';formTitle.textContent=p?'Edit Product':'Add Product';
-  pName.value=p?.name||'';pCategory.value=p?.category||'Makeup';pPrice.value=p?.price??'';pOld.value=p?.old??'';pStock.value=p?.stock??10;pDesc.value=p?.desc||'';
-  pendingPhoto=p?.image||'';
-  imagePreview.innerHTML=pendingPhoto?`<img src="${pendingPhoto}" style="max-width:110px;border-radius:10px">`:'';
-  openModal('productDialog');
-}
-pImage.addEventListener('change',async()=>{
-  const f=pImage.files[0];if(!f)return;
-  try{pendingPhoto=await compressImage(f);imagePreview.innerHTML=`<img src="${pendingPhoto}" style="max-width:110px;border-radius:10px">`;}
-  catch(e){toast('Photo compress नहीं हो सकी।')}
-});
-document.getElementById('productForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  const id=editId.value||'p'+Date.now(),old=data.products.find(x=>x.id===id);
-  const p={id,name:pName.value.trim(),category:pCategory.value.trim()||'Other',price:Number(pPrice.value),old:Number(pOld.value)||0,stock:Math.max(0,Number(pStock.value)||0),rating:old?.rating||'4.3',reviews:old?.reviews||12,desc:pDesc.value.trim(),image:pendingPhoto,emoji:old?.emoji||'💄'};
-  if(old)data.products=data.products.map(x=>x.id===id?p:x);else data.products.unshift(p);
-  save();closeModal('productDialog');renderAll();toast('Product saved');
-});
-function editProduct(id){openProductForm(data.products.find(p=>p.id===id))}
-function deleteProduct(id){
-  if(!confirm('इस product को हटाएँ?'))return;
-  data.products=data.products.filter(p=>p.id!==id);delete data.cart[id];save();renderAll();toast('Product deleted');
-}
-function updateStatus(id,s){
-  const o=data.orders.find(x=>x.id===id);if(!o||o.status===s)return;
-  if(s==='Cancelled'&&o.status!=='Cancelled')o.items.forEach(i=>{const prod=data.products.find(p=>p.id===i.id);if(prod)prod.stock+=i.qty;});
-  else if(o.status==='Cancelled'&&s!=='Cancelled')o.items.forEach(i=>{const prod=data.products.find(p=>p.id===i.id);if(prod)prod.stock=Math.max(0,prod.stock-i.qty);});
-  o.status=s;save();renderOwner();renderOrders();renderProducts();toast('Status updated');
-}
-function renderOwner(){
-  const revenue=data.orders.filter(o=>o.status!=='Cancelled').reduce((s,o)=>s+o.total,0);
-  stats.innerHTML=[['Products',data.products.length],['Orders',data.orders.length],['Cart Items',Object.values(data.cart).reduce((a,b)=>a+b,0)],['Active Value',money(revenue)]].map(x=>`<div class="stat"><strong>${x[1]}</strong><span class="muted">${x[0]}</span></div>`).join('');
-  ownerProducts.innerHTML=data.products.map(p=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line)"><div><b>${esc(p.name)}</b><div class="muted">${money(p.price)} • Stock ${p.stock}</div></div><div class="actions"><button class="secondary" onclick="editProduct('${p.id}')">Edit</button><button class="danger" onclick="deleteProduct('${p.id}')">Delete</button></div></div>`).join('')||'No products';
-  ownerOrders.innerHTML=data.orders.map(o=>`<div class="order"><div class="row"><b>${o.id}</b><b>${money(o.total)}</b></div><div class="muted">${esc(o.name)} • ${esc(o.phone)}</div><div class="muted">${esc(o.address)} • ${esc(o.pin)}</div><label>Order Status</label><select onchange="updateStatus('${o.id}',this.value)">${['Order Placed','Confirmed','Processing','Packed','Ready for Delivery','Out for Delivery','Delivered','Cancelled'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></div>`).join('')||'<div class="empty">अभी कोई order नहीं है।</div>';
-  storeAddress.value=data.settings.address;radius.value=data.settings.radius;deliveryCharge.value=data.settings.charge;minimumOrder.value=data.settings.min;
-}
-function saveSettings(){
-  data.settings={address:storeAddress.value.trim()||DEFAULT_SETTINGS.address,radius:Math.max(1,Number(radius.value)||6),charge:Math.max(0,Number(deliveryCharge.value)||0),min:Math.max(0,Number(minimumOrder.value)||0)};
-  save();renderHeader();toast('Settings saved');
-}
-function renderHeader(){
-  cartCount.textContent=Object.values(data.cart).reduce((a,b)=>a+b,0);
-  wishCount.textContent=data.wishlist.length;
-  const city=(data.settings.address.split(',')[0]||'Khadda Bujurg').trim();
-  const pin=data.profile?.pin||'274304';
-  headerTag.textContent=`Beauty • Care • ${city}`;
-  deliveryBanner.textContent=`📍 Delivering to ${city} • PIN ${pin}`;
-}
-function renderAll(){renderHome();renderProducts();renderHeader();if(ownerUnlocked&&document.getElementById('owner').classList.contains('active'))renderOwner()}
-renderAll();
-</script>
-</body>
-</html>
+const DEFAULT_OWNER_PIN='1234'; // <-- Apna PIN yahan likhein
+const DEFAULT_SETTINGS=
